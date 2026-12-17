@@ -1,0 +1,416 @@
+<!doctype html>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>OMG Farsan</title>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Mukta:wght@400;600&display=swap"
+    rel="stylesheet">
+<style>
+    :root {
+        --bg: #e9f3ef;
+        --panel: #fff;
+        --ink: #12312f;
+        --mute: #527370;
+        --line: #c4ddd5;
+        --wire: #55706d;
+        --go: #0c6b5f;
+        color-scheme: light;
+        box-sizing: border-box;
+        padding: env(safe-area-inset-top, 0) 0 env(safe-area-inset-bottom, 0)
+    }
+
+    @media(prefers-color-scheme:dark) {
+        :root:not([data-theme=light]) {
+            --bg: #0d2422;
+            --panel: #15332f;
+            --ink: #eaf6f2;
+            --mute: #9bbdb6;
+            --line: #2a504a;
+            --wire: #a9c6c0;
+            --go: #168a79;
+            color-scheme: dark
+        }
+    }
+
+    :root[data-theme=dark] {
+        --bg: #0d2422;
+        --panel: #15332f;
+        --ink: #eaf6f2;
+        --mute: #9bbdb6;
+        --line: #2a504a;
+        --wire: #a9c6c0;
+        --go: #168a79;
+        color-scheme: dark
+    }
+
+    * {
+        box-sizing: border-box
+    }
+
+    body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--ink);
+        font: 16px Mukta, system-ui, sans-serif
+    }
+
+    main {
+        max-width: 1000px;
+        margin: auto;
+        padding: 16px
+    }
+
+    h1 {
+        font: 800 clamp(28px, 6vw, 46px)/1.1 'Baloo 2', system-ui, sans-serif;
+        margin: 0
+    }
+
+    p {
+        margin: 4px 0 12px;
+        color: var(--mute)
+    }
+
+    button,
+    select {
+        font: 600 15px Mukta, system-ui, sans-serif;
+        color: var(--ink);
+        background: var(--panel);
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        padding: 6px 12px;
+        cursor: pointer
+    }
+
+    .bar {
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+        align-items: center;
+        margin-bottom: 8px
+    }
+
+    #stage {
+        position: relative;
+        user-select: none;
+        -webkit-user-select: none
+    }
+
+    .zone {
+        position: absolute;
+        border-radius: 20px
+    }
+
+    #shelf {
+        background: var(--panel);
+        border: 1px solid var(--line)
+    }
+
+    .back,
+    .front {
+        position: absolute;
+        pointer-events: none;
+        border: 5px solid #e8a21c;
+        border-top: 0;
+        border-radius: 8px 8px 48px 48px
+    }
+
+    .back {
+        background: linear-gradient(#f4b63a22, #f4b63a66);
+        box-shadow: 0 18px 28px #0003
+    }
+
+    .back::before {
+        content: '';
+        position: absolute;
+        right: -8px;
+        top: -46px;
+        width: 44px;
+        height: 46px;
+        border: solid #d5432f;
+        border-width: 9px 9px 0 0;
+        border-radius: 0 18px 0 0
+    }
+
+    .front {
+        z-index: 60;
+        background: repeating-linear-gradient(90deg, transparent 0 30px, #e8a21c99 30px 33px), linear-gradient(transparent 45%, #f4b63a55)
+    }
+
+    .front::before {
+        content: '';
+        position: absolute;
+        left: -12px;
+        right: -12px;
+        top: -7px;
+        height: 15px;
+        border-radius: 9px;
+        background: linear-gradient(#ff8a70, #d5432f 55%, #8f2416)
+    }
+
+    .logo {
+        position: absolute;
+        z-index: 61;
+        pointer-events: none;
+        border-radius: 50%;
+        filter: drop-shadow(0 6px 6px #0005)
+    }
+
+    .wheel {
+        position: absolute;
+        width: 36px;
+        height: 36px;
+        border-radius: 50%;
+        border: 8px solid #263b39;
+        background: repeating-conic-gradient(#ddd 0 20deg, #888 20deg 45deg)
+    }
+
+    .pk {
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 84px;
+        height: 108px;
+        margin: -54px 0 0 -42px;
+        cursor: grab;
+        touch-action: none;
+        filter: drop-shadow(0 4px 3px #0004);
+        border: 0;
+        padding: 0;
+        background: none;
+        color: #fff
+    }
+
+    .pk.held {
+        cursor: grabbing;
+        filter: drop-shadow(0 22px 12px #0006)
+    }
+
+    .pk i {
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(105deg, #0003, #fff5 22%, transparent 38%, transparent 70%, #0004), var(--c);
+        clip-path: polygon(0 4%, 8% 0, 17% 4%, 25% 0, 33% 4%, 42% 0, 50% 4%, 58% 0, 67% 4%, 75% 0, 83% 4%, 92% 0, 100% 4%, 95% 14%, 100% 55%, 96% 88%, 100% 96%, 92% 100%, 83% 96%, 75% 100%, 67% 96%, 58% 100%, 50% 96%, 42% 100%, 33% 96%, 25% 100%, 17% 96%, 8% 100%, 0 96%, 4% 86%, 0 50%, 5% 14%)
+    }
+
+    .pk b {
+        position: absolute;
+        left: 0;
+        right: 0;
+        top: 9px;
+        font: 800 18px 'Baloo 2', system-ui, sans-serif
+    }
+
+    .pk svg {
+        position: absolute;
+        left: 14px;
+        top: 36px;
+        width: 56px;
+        height: 48px;
+        background: #fff6e0;
+        border-radius: 24px 24px 12px 12px
+    }
+
+    .pk small {
+        position: absolute;
+        left: 0;
+        right: 0;
+        bottom: 7px;
+        font: 600 12px Mukta, system-ui, sans-serif
+    }
+
+    #bill {
+        background: var(--panel);
+        border-radius: 16px;
+        padding: 12px 16px;
+        margin-top: 16px
+    }
+
+    .row {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 8px;
+        padding: 6px 0;
+        border-bottom: 1px dashed var(--line)
+    }
+
+    .row span:first-child {
+        flex: 1
+    }
+
+    #total {
+        font: 800 34px 'Baloo 2', system-ui, sans-serif;
+        display: flex;
+        justify-content: space-between
+    }
+</style>
+<main>
+    <h1>OMG Farsan </h1>
+    <!-- <p>Pick up a packet and drop it in the cart. You can also tap it to toss it in.</p> -->
+    <div class="bar">
+        <label>Pack size <select id="size">
+                <option value="250">250 g</option>
+                <option value="500">500 g</option>
+                <option value="1000">1 kg</option>
+            </select></label>
+        <button id="clear">Empty cart</button>
+    </div>
+    <div id="stage">
+        <div class="zone" id="shelf"></div>
+        <div class="back"></div>
+        <div class="front"></div>
+        <div class="wheel"></div>
+        <div class="wheel"></div><svg class="logo" viewBox="0 0 120 120" role="img" aria-label="Farsan Fresh logo">
+            <circle cx="60" cy="60" r="58" fill="#0c6b5f" stroke="#ffd166" stroke-width="4" />
+            <circle cx="60" cy="60" r="35" fill="#fff6e0" />
+            <path id="up" d="M15 60a45 45 0 0190 0" fill="none" />
+            <path id="dn" d="M9 60a51 51 0 00102 0" fill="none" />
+            <g fill="#fff" font-family="'Baloo 2',sans-serif" font-weight="800" font-size="15" text-anchor="middle">
+                <text>
+                    <textPath href="#up" startOffset="50%">Om Maharaj</textPath>
+                </text><text>
+                    <textPath href="#dn" startOffset="50%">Frasan</textPath>
+                </text>
+            </g><text x="60" y="72" text-anchor="middle" font-family="'Baloo 2',sans-serif" font-weight="800"
+                font-size="34" fill="#d5432f">OMG</text>
+        </svg>
+    </div>
+    <section id="bill" aria-live="polite"></section>
+
+</main>
+<div style="max-width:1000px;margin:auto;padding:0 16px 24px">
+    <button id="order"
+        style="width:100%;padding:14px;font:600 18px sans-serif;background:#25D366;color:#063b1a;border:0;border-radius:12px;cursor:pointer">
+        Send order on WhatsApp
+    </button>
+</div>
+<script>
+    const P = { shev: ['Shev', 120, '#d5432f'], chakli: ['Chakli', 300, '#6a3d9a'], barfi: ['Barfi', 400, '#d63d78'], papdi: ['Papdi', 400, '#1c7c54'] };
+    const $ = s => document.querySelector(s), stage = $('#stage');
+    let all = [], W, H, shelf, cart, z = 10, ac;
+
+    function art(t) {
+        let s = ''; for (let i = 0; i < (t === 'shev' ? 38 : 5); i++) {
+            const x = 8 + Math.random() * 40, y = 8 + Math.random() * 32;
+            if (t === 'shev') s += `<path d="M${x} ${y}q5 -6 9 0t8 2" fill="none" stroke="#e0a11b" stroke-width="1.6"/>`;
+            else {
+                const X = 12 + (i % 3) * 16 + (i > 2 ? 8 : 0), Y = i > 2 ? 33 : 16;
+                if (t === 'chakli') s += `<path d="M${X} ${Y}a2 2 0 014 0a4 4 0 01-8 0a6 6 0 0112 0a8 8 0 01-16 0" fill="none" stroke="#b96a1c" stroke-width="2.6" stroke-dasharray="2.5 .8"/>`;
+                if (t === 'barfi') s += `<path d="M${X} ${Y - 8}l9 8-9 8-9-8z" fill="#f3d9a4" stroke="#c99a52"/><circle cx="${X}" cy="${Y}" r="2" fill="#5b8c3a"/>`;
+                if (t === 'papdi') s += `<circle cx="${X}" cy="${Y}" r="9" fill="#eebb55" stroke="#b9812a"/><path d="M${X - 3} ${Y}h1m4 -3h1m-1 6h1" stroke="#8a5a14" stroke-width="2"/>`
+            }
+        }
+        return `<svg viewBox="0 0 56 48">${s}</svg>`
+    }
+    const label = g => g < 1000 ? g + ' g' : '1 kg';
+
+    function emptySound() { try { ac = ac || new AudioContext(); ac.resume();[660, 520, 390, 260].forEach((f, i) => { const t = ac.currentTime + i * .09, o = ac.createOscillator(), g = ac.createGain(); o.type = 'triangle'; o.frequency.setValueAtTime(f, t); o.frequency.exponentialRampToValueAtTime(f * .7, t + .16); g.gain.setValueAtTime(.25, t); g.gain.exponentialRampToValueAtTime(.001, t + .18); o.connect(g).connect(ac.destination); o.start(t); o.stop(t + .2) }) } catch (e) { } crinkle(.7) }
+    function crinkle(v) {
+        try {
+            ac = ac || new AudioContext(); ac.resume(); const n = ac.sampleRate * .14, b = ac.createBuffer(1, n, ac.sampleRate), d = b.getChannelData(0);
+            for (let i = 0; i < n; i++)d[i] = (Math.random() < .08 ? Math.random() * 2 - 1 : 0) * (1 - i / n);
+            const s = ac.createBufferSource(), g = ac.createGain(); g.gain.value = v; s.buffer = b; s.connect(g).connect(ac.destination); s.start()
+        } catch (e) { }
+    }
+
+    function make(type, slot) {
+        const el = document.createElement('button'), p = P[type]; el.className = 'pk'; el.style.setProperty('--c', p[2]);
+        const b = { el, type, slot, g: +$('#size').value, x: 0, y: -60, vx: 0, vy: 0, a: 0, va: 0, s: 1, state: 'home', hx: 0, hy: 0, ha: 0 };
+        el.innerHTML = `<i></i><b>${p[0]}</b>${art(type)}<small></small>`; paint(b); stage.append(el); all.push(b); bind(b); return b
+    }
+    function paint(b) { const p = P[b.type], t = `${label(b.g)}, ₹${p[1] * b.g / 1000}`; b.el.lastChild.textContent = t; b.el.setAttribute('aria-label', p[0] + ' ' + t) }
+
+    function place(b) {
+        const ch = shelf.h / 4;
+        b.s = b.hs = Math.min(1.15, ch / 118, shelf.w / 96);
+        b.hx = shelf.w / 2; b.hy = ch * (b.slot + .5);
+        b.ha = (Math.random() - .5) * .14
+    }
+
+    function layout() {
+        W = stage.clientWidth; H = 340; stage.style.height = H + 'px';
+        shelf = { w: W >= 700 ? 220 : 100, h: H };
+        const cw = Math.min(W - shelf.w - 30, 320);
+        cart = { x: shelf.w + (W - shelf.w - cw) / 2, y: 80, w: cw, h: 210 };
+        const d = Math.min(130, cw * .55);
+        Object.assign($('.logo').style, { width: d + 'px', height: d + 'px', left: cart.x + (cw - d) / 2 + 'px', top: cart.y + (cart.h - d) / 2 + 20 + 'px' });
+        Object.assign($('#shelf').style, { left: 0, top: 0, width: shelf.w + 'px', height: shelf.h + 'px' });
+        for (const e of stage.querySelectorAll('.back,.front')) Object.assign(e.style, { left: cart.x + 'px', top: cart.y + 'px', width: cart.w + 'px', height: cart.h + 'px' });
+        stage.querySelectorAll('.wheel').forEach((e, i) => Object.assign(e.style, { left: cart.x + (i ? cart.w - 70 : 40) + 'px', top: cart.y + cart.h + 2 + 'px' }));
+        all.filter(b => b.state !== 'cart').forEach(place)
+    }
+
+    const inCart = b => b.x > cart.x && b.x < cart.x + cart.w && b.y < cart.y + cart.h;
+    function enter(b) {
+        b.state = 'cart'; b.s = .72; b.el.style.zIndex = ++z % 40 + 15;
+        if (b.slot !== null) { const n = make(b.type, b.slot); place(n); n.x = n.hx; n.y = n.hy; n.s *= .2; n.grow = b.slot; b.slot = null } bill()
+    }
+    function goHome(b) { if (b.slot === null) { b.el.remove(); all = all.filter(o => o !== b) } else { b.state = 'home'; place(b) } bill() }
+    function toss(b) { b.state = 'toss'; b.t = 0; b.from = [b.x, b.y]; b.to = [cart.x + 50 + Math.random() * (cart.w - 100), cart.y - 20]; b.el.style.zIndex = 100; crinkle(.3) }
+
+    function bind(b) {
+        const el = b.el; let start, moved, off;
+        const pt = e => { const r = stage.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top] };
+        el.onpointerdown = e => { if (b.state === 'toss' || b.state === 'held') return; el.setPointerCapture(e.pointerId); start = pt(e); moved = false; off = [b.x - start[0], b.y - start[1]]; b.was = b.state; b.state = 'held'; b.tx = b.x; b.ty = b.y; el.classList.add('held'); el.style.zIndex = 100; crinkle(.5) };
+        el.onpointermove = e => { if (b.state !== 'held') return; const [x, y] = pt(e); if (Math.hypot(x - start[0], y - start[1]) > 6) moved = true; b.tx = x + off[0]; b.ty = y + off[1] };
+        el.onpointerup = el.onpointercancel = e => {
+            if (b.state !== 'held') return; el.classList.remove('held');
+            if (!moved && e.type === 'pointerup') { if (b.was === 'cart') enter(b); else toss(b); return }
+            b.x = b.tx; b.y = b.ty; if (inCart(b)) { enter(b); crinkle(.4) } else goHome(b)
+        };
+        el.onclick = e => { if (e.detail === 0 && b.state === 'home') toss(b) }
+    }
+
+    function bill() {
+        const m = {}; all.filter(b => b.state === 'cart').forEach(b => { const k = b.type + '|' + b.g; m[k] = (m[k] || 0) + 1 });
+        let total = 0, kg = 0, h = ''; for (const k in m) {
+            const [t, g] = k.split('|'), n = m[k], amt = P[t][1] * g * n / 1000; total += amt; kg += g * n / 1000;
+            h += `<div class="row"><span>${P[t][0]} ${label(+g)} × ${n}</span><b>₹${amt}</b><button data-k="${k}" aria-label="Remove one ${P[t][0]} packet">Remove</button></div>`
+        }
+        $('#bill').innerHTML = (h || '<p>Your cart is empty. Drop a packet in to start the bill.</p>') + `<div id="total"><span>Total</span><span>₹${total}</span></div><small>${kg} kg in cart</small>`
+    }
+
+    $('#bill').onclick = e => { const k = e.target.dataset.k; if (!k) return; const b = all.find(o => o.state === 'cart' && o.type + '|' + o.g === k); if (b) goHome(b) };
+    $('#clear').onclick = () => { const c = all.filter(b => b.state === 'cart'); if (!c.length) return; emptySound(); c.forEach(b => { b.state = 'dump'; b.t = 1; b.vx = (Math.random() - .5) * 12; b.vy = -10 - Math.random() * 6; b.va = (Math.random() - .5) * .4 }); bill() };
+    $('#size').onchange = e => all.filter(b => b.state !== 'cart').forEach(b => { b.g = +e.target.value; paint(b) });
+
+    function step() {
+        const inside = all.filter(b => b.state === 'cart');
+        for (const b of all) {
+            if (b.state === 'held') {
+                const dx = (b.tx - b.x) * .35, dy = (b.ty - b.y) * .35; b.x += dx; b.y += dy; b.vx = dx; b.vy = dy;
+                b.va += -b.a * .08 - dx * .008; b.va *= .86; b.a += b.va; b.s += (1.18 - b.s) * .2
+            }
+            else if (b.state === 'dump') { b.vy += .7; b.x += b.vx; b.y += b.vy; b.a += b.va; b.el.style.opacity = b.t -= .025; if (b.t <= 0) { b.el.remove(); all = all.filter(o => o !== b) } }
+            else if (b.state === 'home') {
+                const s = b.hs;
+                b.vx = (b.vx + (b.hx - b.x) * .04) * .8; b.vy = (b.vy + (b.hy - b.y) * .04) * .8; b.x += b.vx; b.y += b.vy; b.a += (b.ha - b.a) * .1; b.s += (s - b.s) * .12; b.el.style.zIndex = 10
+            }
+            else if (b.state === 'toss') {
+                const t = Math.min(1, b.t += .028); b.x = b.from[0] + (b.to[0] - b.from[0]) * t;
+                b.y = b.from[1] + (b.to[1] - b.from[1]) * t - Math.sin(t * Math.PI) * 130; b.a += .09; if (t === 1) { b.vx = (Math.random() - .5) * 3; b.vy = 2; enter(b) }
+            }
+            else { b.vy += .7; b.vx *= .98; b.x += b.vx; b.y += b.vy; b.va *= .93; b.a += b.va }
+        }
+        for (let k = 0; k < 3; k++) {
+            inside.forEach((a, i) => {
+                for (const c of inside.slice(i + 1)) {
+                    const dx = c.x - a.x, dy = c.y - a.y, d = Math.hypot(dx, dy) || 1, o = 58 - d;
+                    if (o > 0) {
+                        const nx = dx / d, ny = dy / d; a.x -= nx * o / 2; a.y -= ny * o / 2; c.x += nx * o / 2; c.y += ny * o / 2;
+                        const v = ((c.vx - a.vx) * nx + (c.vy - a.vy) * ny) * .55; if (v < 0) { a.vx += v * nx; a.vy += v * ny; c.vx -= v * nx; c.vy -= v * ny; a.va += v * .004; c.va -= v * .004 }
+                    }
+                }
+            });
+            for (const b of inside) {
+                const l = cart.x + 36, r = cart.x + cart.w - 36, f = cart.y + cart.h - 44;
+                if (b.x < l) { b.x = l; b.vx = Math.abs(b.vx) * .4 } if (b.x > r) { b.x = r; b.vx = -Math.abs(b.vx) * .4 }
+                if (b.y > f) { b.y = f; if (b.vy > 4) { b.va += (Math.random() - .5) * .12; crinkle(.25) } b.vy = b.vy > 2 ? -b.vy * .3 : 0; b.vx *= .8; b.va *= .8 }
+            }
+        }
+        for (const b of all) b.el.style.transform = `translate(${b.x}px,${b.y}px) rotate(${b.a}rad) scale(${b.s})`;
+        requestAnimationFrame(step)
+    }
+
+    layout(); Object.keys(P).forEach((t, i) => { const b = make(t, i); place(b); b.x = b.hx; b.y = -80 - Math.random() * 300 });
+    addEventListener('resize', layout); bill(); step();
+</script>
