@@ -413,4 +413,25 @@
 
     layout(); Object.keys(P).forEach((t, i) => { const b = make(t, i); place(b); b.x = b.hx; b.y = -80 - Math.random() * 300 });
     addEventListener('resize', layout); bill(); step();
+
+    document.getElementById('order').onclick = () => {
+  const items = {};
+  let total = 0;
+  all.filter(b => b.state === 'cart').forEach(b => {
+    const key = P[b.type][0] + ' ' + label(b.g);
+    const price = P[b.type][1] * b.g / 1000;
+    items[key] = items[key] || { qty: 0, amount: 0 };
+    items[key].qty++;
+    items[key].amount += price;
+    total += price;
+  });
+
+  if (!total) return alert('Your cart is empty. Add a packet first.');
+
+  const lines = Object.entries(items)
+    .map(([name, i]) => `${name} × ${i.qty} = ₹${i.amount}`);
+  const msg = `New order:\n${lines.join('\n')}\nTotal: ₹${total}`;
+
+  window.open('https://wa.me/919527526222?text=' + encodeURIComponent(msg), '_blank');
+};
 </script>
